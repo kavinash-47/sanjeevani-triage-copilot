@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjeevani Triage Copilot</title>
+<style>
+  :root {
+    --self-care: #22c55e;
+    --clinic: #eab308;
+    --emergency: #ef4444;
+    --muted: #94a3b8;
+    --accent: #2563eb;
+    --accent2: #0ea5e9;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    background: #030a18;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  /* ---- Aurora animated background (pure CSS, ported from reference design) ---- */
+  .aurora-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .aurora-bg .base { position: absolute; inset: 0; background: linear-gradient(135deg, #030a18 0%, #050e2a 40%, #030a18 100%); }
+  .aurora-bg .blob { position: absolute; border-radius: 50%; }
+  .blob1 { width: 700px; height: 700px; top: -200px; left: -200px; background: radial-gradient(circle, rgba(37,99,235,0.18) 0%, transparent 70%); animation: aurora 12s ease-in-out infinite; }
+  .blob2 { width: 600px; height: 600px; top: 10%; right: -150px; background: radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%); animation: aurora2 15s ease-in-out infinite; }
+  .blob3 { width: 500px; height: 500px; bottom: -100px; left: 30%; background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%); animation: aurora3 18s ease-in-out infinite; }
+  @keyframes aurora { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(40px,-20px) scale(1.1)} 66%{transform:translate(-30px,20px) scale(0.95)} }
+  @keyframes aurora2 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(-50px,30px) scale(1.15)} 66%{transform:translate(30px,-25px) scale(0.9)} }
+  @keyframes aurora3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,-40px)} }
+  @keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.3)} }
+  @keyframes heartbeat { 0%,100%{transform:scale(1)} 14%{transform:scale(1.15)} 28%{transform:scale(1)} 42%{transform:scale(1.08)} 70%{transform:scale(1)} }
+
+  .wrap { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 40px 16px 64px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .logo-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { animation: heartbeat 2s ease-in-out infinite; }
+
+  .badge-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .chip {
+    font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08); color: var(--muted);
+    background: rgba(255,255,255,0.03);
+  }
+  .chip.active { color: #93c5fd; border-color: var(--accent); background: rgba(37,99,235,0.12); }
+
+  header h1 {
+    font-size: 2.1rem; margin: 0 0 8px; letter-spacing: 0.01em; font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 40%, #38bdf8 70%, #818cf8 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p { color: var(--muted); font-size: 0.92rem; margin: 0 0 4px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  header .disclaimer { font-size: 0.75rem; color: #64748b; }
+
+  /* ---- Glass-card treatment (ported from reference design) ---- */
+  .card {
+    background: rgba(8,20,50,0.65);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 16px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+
+  .field-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.05em; }
+
+  textarea {
+    width: 100%; min-height: 90px; padding: 12px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+    color: #e2e8f0; font-size: 1rem; font-family: inherit; resize: vertical;
+  }
+  textarea::placeholder { color: #475569; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .quickfill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .quickfill-btn {
+    font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+    color: var(--muted); cursor: pointer; width: auto; margin: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .quickfill-btn:hover { border-color: var(--accent); color: #93c5fd; transform: translateY(-2px); }
+
+  button.primary {
+    margin-top: 14px; width: 100%; padding: 13px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 0 30px rgba(37,99,235,0.35), 0 4px 20px rgba(37,99,235,0.25);
+    transition: box-shadow 0.25s ease;
+  }
+  button.primary:hover:not(:disabled) { box-shadow: 0 0 45px rgba(37,99,235,0.55), 0 6px 26px rgba(37,99,235,0.35); }
+  button.primary:disabled { background: #334155; box-shadow: none; cursor: not-allowed; }
+
+  .result { display: none; animation: fadeUp 0.5s ease forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .urgency-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px;
+    border-radius: 999px; color: white; font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 0.02em; margin-bottom: 14px;
+  }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: white; animation: pulse 1.4s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  }
+  .urgency-SELF_CARE .urgency-badge { background: var(--self-care); }
+  .urgency-CLINIC_VISIT .urgency-badge { background: var(--clinic); color: #1c1400; }
+  .urgency-CLINIC_VISIT .pulse-dot { background: #1c1400; }
+  .urgency-EMERGENCY_ESCALATE .urgency-badge { background: var(--emergency); }
+  .urgency-EMERGENCY_ESCALATE.card { border-color: rgba(239,68,68,0.35); box-shadow: 0 0 0 1px rgba(239,68,68,0.2); }
+
+  .action-text { font-size: 1.15rem; font-weight: 600; margin: 4px 0 16px; color: #f8fafc; }
+  .rationale-text { font-size: 0.92rem; color: var(--muted); line-height: 1.6; }
+
+  .guardrail-note {
+    margin-top: 14px; padding: 10px 12px; background: rgba(239,68,68,0.08);
+    border-left: 3px solid var(--emergency); font-size: 0.85rem; border-radius: 4px; color: #fca5a5;
+  }
+
+  .context-toggle {
+    margin-top: 16px; font-size: 0.85rem; color: #93c5fd; cursor: pointer;
+    background: none; border: none; padding: 0; width: auto; font-weight: 600;
+  }
+  .context-list { display: none; margin-top: 8px; font-size: 0.82rem; color: var(--muted); padding-left: 18px; }
+
+  .referral-btn { background: rgba(255,255,255,0.04); color: #93c5fd; border: 1px solid var(--accent); box-shadow: none; margin-top: 16px; }
+  .referral-btn:hover:not(:disabled) { box-shadow: none; border-color: #93c5fd; }
+  .referral-note {
+    display: none; margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.03);
+    border-radius: 10px; font-size: 0.85rem; white-space: pre-wrap;
+    border: 1px dashed rgba(255,255,255,0.1); color: var(--muted);
+  }
+  .error-text { color: #fca5a5; font-size: 0.9rem; margin-top: 8px; }
+  .loading { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 14px; display: none; }
+  .loading .dots span { animation: blink 1.4s infinite; }
+  .loading .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="aurora-bg">
+  <div class="base"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 21s-6.716-4.35-9.428-8.06C.29 9.86 1.02 5.9 4.2 4.2c2.1-1.12 4.62-.62 6.1 1.02L12 7l1.7-1.78c1.48-1.64 4-2.14 6.1-1.02 3.18 1.7 3.91 5.66 1.63 8.74C18.716 16.65 12 21 12 21z"/></svg>
+      </div>
+      <div class="badge-row" style="margin:0;">
+        <span class="chip active">हिन्दी</span>
+        <span class="chip active">English</span>
+        <span class="chip">Hinglish welcome</span>
+      </div>
+    </div>
+    <h1>Sanjeevani Triage Copilot</h1>
+    <p>Decision support for community health workers, grounded in WHO IMCI and NHM/ASHA guidelines.</p>
+    <p class="disclaimer">Not a diagnostic tool. Always confirm with a qualified health worker or doctor.</p>
+  </header>
+
+  <div class="card">
+    <div class="field-label">Describe the symptoms — Hindi, English, or a mix</div>
+    <textarea id="symptomInput" placeholder="बच्चे को तेज़ बुखार है और वह दूध नहीं पी रहा है"></textarea>
+
+    <div class="quickfill-row">
+      <button class="quickfill-btn" data-text="बच्चे को तेज़ बुखार है और वह दूध नहीं पी रहा है">Child, high fever + not feeding</button>
+      <button class="quickfill-btn" data-text="Mere papa ko chest pain aur saans lene mein problem ho rahi hai">Adult, chest pain + breathlessness</button>
+      <button class="quickfill-btn" data-text="हल्की खांसी और जुकाम है">Mild cough and cold</button>
+    </div>
+
+    <button class="primary" id="submitBtn">Get triage guidance</button>
+    <div class="error-text" id="errorText"></div>
+  </div>
+
+  <div class="loading" id="loadingText">Checking guidelines<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+
+  <div class="card result" id="resultCard">
+    <span class="urgency-badge" id="urgencyBadge"><span class="pulse-dot"></span><span id="urgencyLabelText"></span></span>
+
+    <div class="field-label">Recommended action</div>
+    <div class="action-text" id="actionText"></div>
+
+    <div class="field-label">Reasoning</div>
+    <div class="rationale-text" id="rationaleText"></div>
+
+    <div class="guardrail-note" id="guardrailNote" style="display:none;"></div>
+
+    <button class="context-toggle" id="contextToggle">Show matched guideline references</button>
+    <ul class="context-list" id="contextList"></ul>
+
+    <button class="primary referral-btn" id="referralBtn">Generate referral note</button>
+    <div class="referral-note" id="referralNote"></div>
+  </div>
+</div>
+
+<script>
+const submitBtn = document.getElementById('submitBtn');
+const symptomInput = document.getElementById('symptomInput');
+const resultCard = document.getElementById('resultCard');
+const loadingText = document.getElementById('loadingText');
+const errorText = document.getElementById('errorText');
+const urgencyLabelText = document.getElementById('urgencyLabelText');
+const actionText = document.getElementById('actionText');
+const rationaleText = document.getElementById('rationaleText');
+const guardrailNote = document.getElementById('guardrailNote');
+const contextToggle = document.getElementById('contextToggle');
+const contextList = document.getElementById('contextList');
+const referralBtn = document.getElementById('referralBtn');
+const referralNote = document.getElementById('referralNote');
+
+const URGENCY_LABELS = {
+  SELF_CARE: 'Self-care at home',
+  CLINIC_VISIT: 'Visit a clinic',
+  EMERGENCY_ESCALATE: 'Emergency — escalate now',
+};
+
+let lastResult = null;
+
+document.querySelectorAll('.quickfill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    symptomInput.value = btn.dataset.text;
+    symptomInput.focus();
+  });
+});
+
+async function submitTriage() {
+  const text = symptomInput.value.trim();
+  errorText.textContent = '';
+  if (!text) {
+    errorText.textContent = 'Please describe the symptoms first.';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  resultCard.style.display = 'none';
+  loadingText.style.display = 'block';
+
+  try {
+    const res = await fetch('/api/triage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorText.textContent = data.error || 'Something went wrong.';
+      return;
+    }
+
+    lastResult = data;
+    renderResult(data);
+  } catch (err) {
+    errorText.textContent = 'Could not reach the triage service. Check your connection and try again.';
+  } finally {
+    submitBtn.disabled = false;
+    loadingText.style.display = 'none';
+  }
+}
+
+function renderResult(data) {
+  resultCard.className = 'card result urgency-' + data.urgency;
+  resultCard.style.display = 'block';
+
+  urgencyLabelText.textContent = URGENCY_LABELS[data.urgency] || data.urgency;
+  actionText.textContent = data.action;
+  rationaleText.textContent = data.rationale;
+
+  if (data.guardrail_override) {
+    guardrailNote.style.display = 'block';
+    guardrailNote.textContent = '⚠ Safety override: ' + data.guardrail_reason;
+  } else {
+    guardrailNote.style.display = 'none';
+  }
+
+  contextList.innerHTML = '';
+  if (data.retrieved_context && data.retrieved_context.length) {
+    data.retrieved_context.forEach(ctx => {
+      const li = document.createElement('li');
+      li.textContent = `${ctx.symptom_group} → ${ctx.urgency}`;
+      contextList.appendChild(li);
+    });
+  } else {
+    const li = document.createElement('li');
+    li.textContent = 'No specific matching guideline found in the reference corpus.';
+    contextList.appendChild(li);
+  }
+  contextList.style.display = 'none';
+  contextToggle.textContent = 'Show matched guideline references';
+
+  referralNote.style.display = 'none';
+}
+
+contextToggle.addEventListener('click', () => {
+  const isHidden = contextList.style.display === 'none';
+  contextList.style.display = isHidden ? 'block' : 'none';
+  contextToggle.textContent = isHidden ? 'Hide matched guideline references' : 'Show matched guideline references';
+});
+
+referralBtn.addEventListener('click', () => {
+  if (!lastResult) return;
+  const note =
+`REFERRAL NOTE (generated by Sanjeevani triage copilot)
+Urgency: ${URGENCY_LABELS[lastResult.urgency] || lastResult.urgency}
+Reported symptoms: ${symptomInput.value.trim()}
+Recommended action: ${lastResult.action}
+Note: This is decision-support output, not a clinical diagnosis.`;
+  referralNote.textContent = note;
+  referralNote.style.display = 'block';
+});
+
+submitBtn.addEventListener('click', submitTriage);
+symptomInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitTriage();
+});
+</script>
+</body>
+</html>

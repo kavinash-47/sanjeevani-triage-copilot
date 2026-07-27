@@ -1,0 +1,217 @@
+{
+  "_meta": {
+    "purpose": "Structured retrieval corpus for Sanjeevani triage copilot. Each entry is a condensed, paraphrased rule derived from public WHO IMCI guidance and standard India ASHA/maternal-health danger-sign guidance -- not verbatim source text.",
+    "sources": [
+      "WHO IMCI Chart Booklet (2014), general danger signs and disease-specific classification",
+      "Standard WHO/India maternal danger-sign guidance for pregnancy and postpartum",
+      "NHM/ASHA guidelines on referral scope and first-aid limits"
+    ],
+    "urgency_scale": [
+      "SELF_CARE",
+      "CLINIC_VISIT",
+      "EMERGENCY_ESCALATE"
+    ]
+  },
+  "child_under_5": [
+    {
+      "symptom_group": "general_danger_signs",
+      "triggers": [
+        "unable to drink or breastfeed",
+        "vomits everything",
+        "convulsions or fits",
+        "lethargic or unconscious",
+        "convulsing right now"
+      ],
+      "urgency": "EMERGENCY_ESCALATE",
+      "action": "Any one of these signs alone is enough to escalate immediately, regardless of other symptoms. Refer to the nearest facility urgently; keep the child warm on the way.",
+      "note": "This overrides every other classification below -- always check this first.",
+      "triggers_hi": [
+        "दूध नहीं पी रहा",
+        "स्तनपान नहीं कर पा रहा",
+        "बार-बार उल्टी",
+        "सब कुछ उल्टी",
+        "दौरे पड़ना",
+        "बेहोश",
+        "सुस्त पड़ना",
+        "अभी दौरा पड़ रहा"
+      ]
+    },
+    {
+      "symptom_group": "breathing",
+      "triggers": [
+        "fast breathing for age",
+        "chest indrawing",
+        "stridor while calm"
+      ],
+      "urgency": "EMERGENCY_ESCALATE_IF_DANGER_SIGN_OR_STRIDOR_ELSE_CLINIC",
+      "action": "Chest indrawing or fast breathing alone -> treat as pneumonia, refer to clinic same day. Stridor while calm, or any general danger sign present -> escalate as emergency.",
+      "note": "Fast breathing threshold: 50+ breaths/min under 12 months, 40+ breaths/min 12 months to 5 years.",
+      "triggers_hi": [
+        "तेज़ सांस",
+        "छाती धंसना",
+        "सांस लेते समय छाती अंदर धंसना",
+        "घरघराहट"
+      ]
+    },
+    {
+      "symptom_group": "diarrhoea",
+      "triggers": [
+        "lethargic",
+        "sunken eyes",
+        "drinking poorly or not at all",
+        "skin pinch goes back very slowly"
+      ],
+      "urgency": "EMERGENCY_ESCALATE_IF_TWO_OR_MORE_SIGNS_ELSE_CLINIC",
+      "action": "Two or more of the listed signs together -> severe dehydration, escalate urgently. One sign or mild presentation -> clinic visit for oral rehydration guidance. No signs -> self-care with ORS and continued feeding.",
+      "note": "Blood in stool at any severity -> clinic visit minimum, do not classify as self-care.",
+      "triggers_hi": [
+        "सुस्त",
+        "आंखें धंसी",
+        "ठीक से पानी न पीना",
+        "त्वचा चुटकी में दबाने पर धीरे"
+      ]
+    },
+    {
+      "symptom_group": "fever",
+      "triggers": [
+        "stiff neck",
+        "any general danger sign",
+        "fever lasting more than 7 days"
+      ],
+      "urgency": "EMERGENCY_ESCALATE_IF_DANGER_SIGN_OR_STIFF_NECK_ELSE_CLINIC",
+      "action": "Stiff neck or any general danger sign with fever -> escalate as emergency. Fever alone -> clinic visit, especially in a malaria-risk area, for testing. Fever persisting beyond 7 days always needs clinic assessment.",
+      "note": "Never classify fever in a young child as self-care only -- minimum is clinic visit.",
+      "triggers_hi": [
+        "गर्दन का अकड़ना",
+        "सात दिन से अधिक बुखार"
+      ]
+    },
+    {
+      "symptom_group": "ear_problem",
+      "triggers": [
+        "tender swelling behind the ear",
+        "ear pain",
+        "pus draining from ear"
+      ],
+      "urgency": "EMERGENCY_ESCALATE_IF_SWELLING_BEHIND_EAR_ELSE_CLINIC",
+      "action": "Tender swelling behind the ear -> escalate urgently (possible mastoiditis). Ear pain or discharge without swelling -> clinic visit.",
+      "note": "",
+      "triggers_hi": [
+        "कान के पीछे सूजन",
+        "कान में दर्द",
+        "कान से मवाद"
+      ]
+    }
+  ],
+  "young_infant_under_2_months": [
+    {
+      "symptom_group": "very_severe_disease_signs",
+      "triggers": [
+        "not feeding well",
+        "convulsions",
+        "fast breathing 60+ breaths/min",
+        "severe chest indrawing",
+        "fever or low body temperature",
+        "no spontaneous movement"
+      ],
+      "urgency": "EMERGENCY_ESCALATE",
+      "action": "Any one sign in a very young infant (under 2 months) is enough to escalate immediately -- infants deteriorate faster than older children.",
+      "note": "Always treat young-infant red flags as more urgent than the same sign in an older child.",
+      "triggers_hi": [
+        "ठीक से दूध न पीना",
+        "दौरे",
+        "बहुत तेज़ सांस",
+        "छाती का गंभीर रूप से धंसना",
+        "तेज़ बुखार",
+        "शरीर का तापमान कम",
+        "हिलना-डुलना बंद"
+      ]
+    }
+  ],
+  "pregnancy_and_maternal": [
+    {
+      "symptom_group": "danger_signs",
+      "triggers": [
+        "vaginal bleeding at any point in pregnancy",
+        "severe headache with blurred vision",
+        "convulsions or fits",
+        "high fever during pregnancy or after delivery",
+        "severe abdominal pain",
+        "reduced or no fetal movement",
+        "swelling of face and hands with headache"
+      ],
+      "urgency": "EMERGENCY_ESCALATE",
+      "action": "Any one of these signs in a pregnant or recently-delivered woman requires urgent referral to a facility with obstetric care -- do not wait to see if it worsens.",
+      "note": "This is the highest-stakes category in the whole system; when uncertain whether a symptom qualifies, escalate rather than downgrade.",
+      "triggers_hi": [
+        "योनि से रक्तस्राव",
+        "तेज़ सिरदर्द और धुंधला दिखाई",
+        "दौरे पड़ना",
+        "गर्भावस्था में तेज़ बुखार",
+        "प्रसव के बाद तेज़ बुखार",
+        "पेट में तेज़ दर्द",
+        "बच्चे का हिलना कम",
+        "चेहरे और हाथों में सूजन"
+      ]
+    },
+    {
+      "symptom_group": "routine_pregnancy_concerns",
+      "triggers": [
+        "mild nausea",
+        "mild back pain",
+        "normal fatigue"
+      ],
+      "urgency": "SELF_CARE_WITH_ROUTINE_ANC_REMINDER",
+      "action": "Reassure and remind about the next scheduled antenatal check-up; no escalation needed.",
+      "note": "",
+      "triggers_hi": [
+        "हल्की मतली",
+        "हल्का कमर दर्द",
+        "सामान्य थकान"
+      ]
+    }
+  ],
+  "adult_general": [
+    {
+      "symptom_group": "general_red_flags",
+      "triggers": [
+        "chest pain",
+        "difficulty breathing",
+        "heavy uncontrolled bleeding",
+        "loss of consciousness",
+        "signs of stroke (facial droop, slurred speech, one-sided weakness)"
+      ],
+      "urgency": "EMERGENCY_ESCALATE",
+      "action": "Any one sign -> escalate immediately, arrange fastest available transport to the nearest facility.",
+      "note": "This list should always override a milder classification elsewhere in the system.",
+      "triggers_hi": [
+        "सीने में दर्द",
+        "सांस लेने में कठिनाई",
+        "बहुत ज़्यादा खून बहना",
+        "बेहोश",
+        "चेहरे का लटकना",
+        "बोलने में कठिनाई",
+        "एक तरफ कमज़ोरी"
+      ]
+    },
+    {
+      "symptom_group": "common_minor_ailments",
+      "triggers": [
+        "mild fever without danger signs",
+        "common cold",
+        "minor cuts or bruises",
+        "mild diarrhoea in an adult without dehydration signs"
+      ],
+      "urgency": "SELF_CARE",
+      "action": "Advise rest, fluids, hygiene, and clear guidance on which signs would mean returning immediately (per the relevant danger-sign list above).",
+      "note": "",
+      "triggers_hi": [
+        "हल्का बुखार",
+        "सामान्य जुकाम",
+        "हल्की खांसी",
+        "छोटी चोट",
+        "हल्के दस्त"
+      ]
+    }
+  ]
+}
