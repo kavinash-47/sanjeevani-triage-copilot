@@ -21,7 +21,7 @@ from google.genai import types
 
 load_dotenv()  # reads .env in the current working directory into os.environ
 
-MODEL_NAME = "gemma-4-31b-it"
+MODEL_NAME = os.environ.get("MODEL_NAME", "gemma-4-31b-it")
 # NOTE: gemma-4-4b-it returned a 404 NOT_FOUND for generateContent on this
 # API key/region during testing -- not every model in the Gemma 4 family
 # is necessarily enabled for every key yet. gemma-4-31b-it is confirmed
